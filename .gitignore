@@ -1,0 +1,16 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Claude Code settings
+.claude/
+
+# Generated data (reproducible by re-running the scripts); the Excel results
+# workbooks in output/ are committed as sample results.
+data/*
+!data/.gitkeep
+output/*
+!output/*.xlsx
