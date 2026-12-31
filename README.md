@@ -71,7 +71,7 @@ Requires Python 3.10+ (uses `statistics.NormalDist` and PEP 604 type hints — n
 Run the three scripts in order from the project root, with the virtual environment activated:
 
 ```powershell
-python generate_data.py --seed 42
+python generate_data.py --seed 42 --end-date 2026-08-29
 python validate_data.py
 python analyze_process.py
 ```
@@ -88,6 +88,7 @@ Then open `output/spc_analysis.xlsx`.
 | | `--drift` | `3.0` | Mean shift in grams injected on one day as a special cause (`0` for a process that stays in control) |
 | | `--error-rate` | `0.05` | Fraction of rows to deliberately corrupt (`0` for a perfectly clean dataset) |
 | | `--seed` | none | Random seed, for reproducible output |
+| | `--end-date` | today | Last production day (`YYYY-MM-DD`) |
 | | `--output` | `data/process_raw.csv` | Where to write the raw data |
 | `validate_data.py` | `--input` | `data/process_raw.csv` | File to validate |
 | | `--output` | `data/process_validated.csv` | Where to write the cleaned data |

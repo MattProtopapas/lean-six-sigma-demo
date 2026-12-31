@@ -81,6 +81,7 @@ def generate_dataset(
     drift: float,
     error_rate: float,
     seed: int | None,
+    end_date: date | None = None,
 ) -> list[dict]:
     if seed is not None:
         random.seed(seed)
@@ -94,7 +95,7 @@ def generate_dataset(
     # so the charts show a stable process first and then a clear signal.
     drift_day = max(1, round(days * 0.75)) if drift else 0
 
-    start_date = date.today() - timedelta(days=days)
+    start_date = (end_date or date.today()) - timedelta(days=days)
     rows: list[dict] = []
     index = 1
     for day in range(1, days + 1):
@@ -121,7 +122,7 @@ def generate_dataset(
     if error_rate > 0 and len(rows) > 1:
         dup = dict(rows[0])
         dup["unit_id"] = rows[-1]["unit_id"]
-        rows.insert(len(rows) // 2, dup)
+        rows.append(dup)  # after the genuine record, so the validator keeps that one and rejects the copy
 
     return rows
 
@@ -156,6 +157,9 @@ def main() -> None:
         help="Fraction of rows (0-1) to deliberately corrupt, to exercise validate_data.py (default: 0.05)",
     )
     parser.add_argument("--seed", type=int, default=None, help="Random seed for reproducible output")
+    parser.add_argument(
+        "--end-date", type=date.fromisoformat, default=None, help="Last production day, YYYY-MM-DD (default: today)"
+    )
     parser.add_argument("--output", type=str, default=RAW_DATA_PATH, help="Path to write the raw CSV to")
     args = parser.parse_args()
 
@@ -163,7 +167,7 @@ def main() -> None:
         raise SystemExit("--subgroup-size must be between 2 and 10 (the SPC constants table range).")
 
     rows = generate_dataset(
-        args.days, args.samples_per_day, args.subgroup_size, args.drift, args.error_rate, args.seed
+        args.days, args.samples_per_day, args.subgroup_size, args.drift, args.error_rate, args.seed, args.end_date
     )
     write_csv(rows, args.output)
     print(
